@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local build artifacts
+package/
+function.zip
+
+# SAM build artifacts
+.aws-sam/
+
+# Optional: SAM deploy config is often developer-specific
+samconfig.toml
+
+

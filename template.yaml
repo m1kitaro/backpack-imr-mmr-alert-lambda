@@ -1,0 +1,48 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Backpack margin (IMR/MMR) alert -> Discord
+
+Parameters:
+  FunctionName:
+    Type: String
+    Default: backpack-margin-alert
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 30
+    MemorySize: 256
+    Tracing: Active
+    Architectures:
+      - x86_64
+
+Resources:
+  BackpackMarginAlertFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Ref FunctionName
+      Handler: lambda_function.lambda_handler
+      CodeUri: .
+      Environment:
+        Variables:
+          # Set real values in Lambda console or use Secrets Manager.
+          BACKPACK_BASE_URL: "https://api.backpack.exchange"
+          BACKPACK_WINDOW_MS: "5000"
+          IMR_NOTIFY_MIN_PCT: "80"
+          MMR_NOTIFY_MIN_PCT: "20"
+          DISCORD_MENTION_TEXT: "@here"
+          DISCORD_MENTION_IMR_PCT: "90"
+          DISCORD_MENTION_MMR_PCT: "20"
+
+      # EventBridge schedule (15 minutes)
+      Events:
+        Every15Minutes:
+          Type: Schedule
+          Properties:
+            Schedule: rate(15 minutes)
+            Enabled: true
+
+Outputs:
+  FunctionArn:
+    Value: !GetAtt BackpackMarginAlertFunction.Arn
+
